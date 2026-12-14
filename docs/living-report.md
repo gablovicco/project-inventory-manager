@@ -758,6 +758,9 @@ The empty-state behavior was verified using a separate temporary database withou
 
 ### Pull Requests and Continuous Integration
 
+
+### Pull Requests and Continuous Integration
+
 Sprint 2 implementation was completed through:
 
 - [PR #19 — Implement stock increase workflow with movement tracking](https://github.com/gablovicco/project-inventory-manager/pull/19)
@@ -769,10 +772,14 @@ CI evidence:
 
 - [Stock-in CI results](https://github.com/gablovicco/project-inventory-manager/actions/runs/49308878426)
 - [Stock-out and current stock CI results](https://github.com/gablovicco/project-inventory-manager/actions/runs/49324839143)
+- [Post-merge CI — Run #35](https://github.com/gablovicco/project-inventory-manager/actions/runs/49326067159)
+
+The final integrated Sprint 2 increment passed post-merge CI with `20 passed, 1 warning`.
 
 The Sprint 2 implementation snapshot is available at:
 
 [Working Increment](https://github.com/gablovicco/project-inventory-manager/tree/af069b893d6a8fdd47dfa82a51ea95f5583e16d3)
+
 
 ### Acceptance Status
 
