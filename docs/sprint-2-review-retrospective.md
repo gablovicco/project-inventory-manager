@@ -142,6 +142,7 @@ The following backlog items were completed during Sprint 2:
 - US-02 — View Products and Current Stock
 - US-04 — Record Stock Increase
 - US-05 — Record Stock Decrease
+- All four P1 technical enablers (TE-01 to TE-04) were also verified, closed and moved to Done.
 
 The remaining P2 and P3 user stories retain their existing priorities.
 
