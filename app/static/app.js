@@ -1,3 +1,4 @@
+
 const form = document.getElementById("product-form");
 const productList = document.getElementById("product-list");
 const message = document.getElementById("message");
@@ -12,12 +13,65 @@ async function loadProducts() {
     for (const product of products) {
         const item = document.createElement("li");
 
-        item.textContent =
+        const productInfo = document.createElement("p");
+
+        productInfo.textContent =
             `${product.name} — Quantity: ${product.current_quantity}, ` +
             `Minimum: ${product.minimum_stock_level}`;
 
+        const quantityInput = document.createElement("input");
+
+        quantityInput.type = "number";
+        quantityInput.min = "1";
+        quantityInput.step = "1";
+        quantityInput.value = "1";
+        quantityInput.setAttribute("aria-label", "Stock quantity");
+
+        const stockInButton = document.createElement("button");
+
+        stockInButton.textContent = "Stock In";
+        stockInButton.type = "button";
+
+        stockInButton.addEventListener("click", async () => {
+            const quantity = Number(quantityInput.value);
+
+            await stockIn(product.id, quantity);
+        });
+
+        item.appendChild(productInfo);
+        item.appendChild(quantityInput);
+        item.appendChild(stockInButton);
+
         productList.appendChild(item);
     }
+}
+
+
+async function stockIn(productId, quantity) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+        message.textContent = "Quantity must be a positive whole number.";
+        return;
+    }
+
+    const response = await fetch(
+        `/products/${productId}/stock-in`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ quantity: quantity }),
+        }
+    );
+
+    if (!response.ok) {
+        message.textContent = "Could not increase stock.";
+        return;
+    }
+
+    message.textContent = "Stock increased successfully.";
+
+    await loadProducts();
 }
 
 

@@ -1,3 +1,7 @@
+
+from datetime import datetime, timezone
+from enum import Enum
+
 from pydantic import field_validator
 from sqlmodel import Field, SQLModel
 
@@ -28,3 +32,22 @@ class ProductCreate(ProductBase):
 
 class ProductPublic(ProductBase):
     id: int
+
+
+class MovementType(str, Enum):
+    IN = "IN"
+    OUT = "OUT"
+
+
+class StockMovement(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    product_id: int = Field(foreign_key="product.id")
+    movement_type: MovementType
+    quantity: int = Field(gt=0)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+
+
+class StockChange(SQLModel):
+    quantity: int = Field(gt=0)
