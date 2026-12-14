@@ -647,9 +647,171 @@ Stock-changing workflows and the remaining inventory functionality are still inc
 
 ---
 
+
 ## 14. Sprint 2
 
-To be updated during Sprint 2.
+### Sprint Goal
+
+The Sprint 2 goal was to implement the core stock-management workflow by allowing the inventory manager to view current stock, record stock increases and decreases, prevent negative stock, and preserve each successful stock change as a stock movement.
+
+The selected backlog items were:
+
+- US-02 — View Products and Current Stock
+- US-04 — Record Stock Increase
+- US-05 — Record Stock Decrease
+
+These stories were selected together because they form a connected inventory workflow.
+
+See:
+
+[Sprint 2 Plan](sprint-2-plan.md)
+
+### Domain Model
+
+Sprint 2 introduced Stock Movement as an implemented domain entity alongside the existing Product entity.
+
+A Product can have zero or more Stock Movement records. Each movement records:
+
+- the related product;
+- movement type (IN or OUT);
+- movement quantity;
+- date and time.
+
+The project contains one bounded context, Inventory Management. A separate context map is therefore unnecessary.
+
+See:
+
+[Domain Model](domain-model.md)
+
+### Architecture Decision
+
+Architecture decision D-010 was introduced to define how current stock quantities and movement history are stored.
+
+The selected approach stores the current quantity directly in the Product model and records successful stock changes separately.
+
+The alternative was to calculate current quantities from the opening balance and movement history.
+
+The selected approach simplifies stock retrieval but requires consistency between Product and Stock Movement records.
+
+Both changes are committed within the same database transaction.
+
+See:
+
+- [Decision Log](decision-backlog.md)
+- [Architecture](architecture.md)
+
+### Implementation
+
+Sprint 2 was implemented through two working increments.
+
+The first increment introduced the StockMovement model and the stock-in workflow.
+
+The second increment introduced the stock-out workflow, negative stock protection and the remaining US-02 functionality.
+
+The following REST endpoints were implemented:
+
+```http
+POST /products/{product_id}/stock-in
+POST /products/{product_id}/stock-out
+```
+
+Both endpoints require a positive movement quantity.
+
+Stock-out operations are rejected if the requested quantity exceeds the available stock.
+
+Successful operations update the current product quantity and create a corresponding movement record.
+
+The browser interface now supports both stock operations, automatically refreshes the product list after successful operations and displays an explicit empty-state message.
+
+### Automated Testing
+
+The automated test suite was expanded during Sprint 2.
+
+| Development Stage | Passing Tests |
+|---|---:|
+| End of Sprint 1 | 8 |
+| Stock-in implementation | 12 |
+| Stock-out implementation | 18 |
+| Current stock verification | 20 |
+
+The new tests verify:
+
+- successful stock increases and decreases;
+- correct stock movement records;
+- rejection of zero and negative quantities;
+- rejection of operations involving nonexistent products;
+- rejection of insufficient-stock operations;
+- unchanged data after rejected operations;
+- exact stock depletion;
+- empty product lists;
+- current stock quantities after multiple operations.
+
+The final Sprint 2 local development test result was:
+
+```text
+20 passed, 1 warning
+```
+
+Manual API and browser testing were also performed.
+
+The empty-state behavior was verified using a separate temporary database without modifying the existing application data.
+
+### Pull Requests and Continuous Integration
+
+Sprint 2 implementation was completed through:
+
+- [PR #19 — Implement stock increase workflow with movement tracking](https://github.com/gablovicco/project-inventory-manager/pull/19)
+- [PR #20 — Implement stock decrease workflow and current stock view](https://github.com/gablovicco/project-inventory-manager/pull/20)
+
+Both Pull Requests included self-review and passed GitHub Actions CI before being merged into `main`.
+
+CI evidence:
+
+- [Stock-in CI results](https://github.com/gablovicco/project-inventory-manager/actions/runs/49308878426)
+- [Stock-out and current stock CI results](https://github.com/gablovicco/project-inventory-manager/actions/runs/49324839143)
+
+The Sprint 2 implementation snapshot is available at:
+
+[Working Increment](https://github.com/gablovicco/project-inventory-manager/tree/af069b893d6a8fdd47dfa82a51ea95f5583e16d3)
+
+### Acceptance Status
+
+| User Story | Priority | Status |
+|---|---|---|
+| [US-02 — View Products and Current Stock](https://github.com/gablovicco/project-inventory-manager/issues/2) | P1 | Done |
+| [US-04 — Record Stock Increase](https://github.com/gablovicco/project-inventory-manager/issues/4) | P1 | Done |
+| [US-05 — Record Stock Decrease](https://github.com/gablovicco/project-inventory-manager/issues/5) | P1 | Done |
+
+All three selected user stories were implemented, tested and merged into `main`.
+
+The corresponding GitHub issues were closed.
+
+All planned P1 product stories have now been implemented.
+
+### Sprint 1 Improvement Experiment
+
+The improvement action defined during the Sprint 1 retrospective was applied during Sprint 2 implementation.
+
+Implementation work was performed locally in PyCharm, while documentation changes were grouped before or after feature development.
+
+The latest remote changes were pulled before starting new implementation work.
+
+Both Sprint 2 feature branches were pushed successfully without repeating the branch-divergence and push-rejection problems experienced during Sprint 1.
+
+The experiment therefore produced a positive result during Sprint 2 implementation.
+
+### Remaining Work
+
+The following user stories remain in the Product Backlog:
+
+- US-03 — Edit Product Information (P2)
+- US-06 — Identify Low-Stock Products (P2)
+- US-07 — View Stock Movement History (P2)
+- US-08 — Search or Filter Products (P3)
+
+Technical improvements identified during code review will be evaluated during Sprint 3 planning.
+
+Sprint 2 review and retrospective activities will document the final feedback, backlog changes and improvement action for Sprint 3.
 
 ---
 
