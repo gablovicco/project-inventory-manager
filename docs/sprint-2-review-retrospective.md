@@ -66,6 +66,9 @@ CI evidence:
 
 - [PR #19 CI](https://github.com/gablovicco/project-inventory-manager/actions/runs/49308878426)
 - [PR #20 CI](https://github.com/gablovicco/project-inventory-manager/actions/runs/49324839143)
+- [Post-merge CI — Run #35](https://github.com/gablovicco/project-inventory-manager/actions/runs/49326067159)
+
+The final integrated Sprint 2 increment passed post-merge CI with `20 passed, 1 warning`.
 
 ## Completed and Incomplete Work
 
