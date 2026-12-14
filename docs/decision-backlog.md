@@ -237,3 +237,108 @@ This is appropriate for an individually developed project where the persistence 
 - Database tables will be represented using Python model classes.
 - Database operations will be performed through SQLModel sessions.
 - Database access will remain inside the FastAPI backend.
+
+
+---
+
+## D-010 — Store Current Stock Quantity and Stock Movement History Together
+
+**Status:** Accepted
+
+**Introduced in:** Sprint 2
+
+### Context
+
+Sprint 1 introduced the Product model, which stores the current stock quantity directly.
+
+Sprint 2 requires stock increases, stock decreases, negative-stock protection and persistent records of successful stock operations.
+
+A decision is therefore needed regarding how the current stock quantity and stock movement history will be represented and maintained.
+
+### Alternatives Considered
+
+#### Alternative A — Calculate Current Quantity from Stock Movements
+
+The current stock quantity could be calculated from the opening balance and all subsequent stock movements.
+
+Advantages:
+
+- The current quantity would not need to be maintained as a separate stored value.
+- The movement history would provide the basis for calculating the current inventory state.
+- There would be less risk of inconsistency between a separately stored current quantity and movement records.
+
+Disadvantages:
+
+- Reading the current stock quantity would require calculating or aggregating movement data.
+- The opening balance would need to be represented separately or as an initial movement.
+- The existing Sprint 1 Product model and product-list implementation would require additional changes.
+- The approach would introduce additional complexity for the current project scope.
+
+#### Alternative B — Store Current Quantity and Stock Movement History Together
+
+The Product model continues to store the current stock quantity directly.
+
+Each successful stock increase or decrease additionally creates a Stock Movement record containing the related product, movement type, quantity and date/time.
+
+Advantages:
+
+- The current stock quantity can be retrieved directly from the Product model.
+- The existing Sprint 1 architecture and product-list implementation remain compatible.
+- Stock movement history is preserved for future use.
+- The implementation remains relatively simple and understandable.
+
+Disadvantages:
+
+- Current stock quantity and movement history must remain consistent.
+- A stock operation must update two related database records.
+- Additional tests are required to verify that rejected or failed operations do not leave inconsistent data.
+
+### Decision
+
+Alternative B is selected.
+
+The Product model will continue to store `current_quantity`.
+
+A separate Stock Movement model will record every successful stock-in and stock-out operation.
+
+Both the Product quantity update and the creation of the Stock Movement record must be performed within the same database transaction.
+
+Rejected stock operations must not change the current quantity or create a successful movement record.
+
+The initial quantity assigned during product creation will be treated as the opening balance rather than as a separate stock-in operation.
+
+### Reason
+
+The selected approach supports the existing architecture and satisfies the Sprint 2 functional requirements without requiring unnecessary changes to the Sprint 1 implementation.
+
+Current stock quantities are frequently accessed by the product-list functionality, while the movement history is required for tracking inventory changes and supporting the future US-07 user story.
+
+Storing both provides a practical balance between implementation simplicity, direct stock access and historical traceability.
+
+The consistency risk is addressed through database transactions, backend business rules and automated tests.
+
+### Consequences
+
+- Product remains responsible for storing the current stock quantity.
+- Stock Movement records preserve successful stock changes.
+- Every successful stock operation must update the Product and create a corresponding movement record.
+- Both changes must be committed within the same database transaction.
+- Rejected stock operations must leave both the current quantity and movement history unchanged.
+- Stock quantities must never become negative.
+- Automated tests must verify successful operations, rejected operations and movement-record consistency.
+- The user-facing stock movement history remains a separate P2 feature under US-07.
+- The approach is designed for the current local, single-user inventory system. Additional concurrency controls may be required if the product later supports multiple simultaneous inventory operators.
+
+### Related Requirements
+
+- US-02 — View Products and Current Stock
+- US-04 — Record Stock Increase
+- US-05 — Record Stock Decrease
+- US-07 — View Stock Movement History
+- QS-01 — Stock Data Integrity
+
+### Related Documents
+
+- [Domain Model](domain-model.md)
+- [Architecture](architecture.md)
+- [Sprint 2 Plan](sprint-2-plan.md)
