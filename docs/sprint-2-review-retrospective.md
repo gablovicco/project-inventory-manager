@@ -70,6 +70,33 @@ CI evidence:
 
 The final integrated Sprint 2 increment passed post-merge CI with `20 passed, 1 warning`.
 
+## Technical Enabler Verification
+
+All four P1 technical enablers were completed and verified by the end of Sprint 2.
+
+| Technical Enabler | Acceptance Criteria | Status |
+|---|---|---|
+| [TE-01 — REST API](https://github.com/gablovicco/project-inventory-manager/issues/9) | 9/9 | Done |
+| [TE-02 — Persistent Database](https://github.com/gablovicco/project-inventory-manager/issues/10) | 6/6 | Done |
+| [TE-03 — Automated Tests](https://github.com/gablovicco/project-inventory-manager/issues/11) | 6/6 | Done |
+| [TE-04 — Continuous Integration](https://github.com/gablovicco/project-inventory-manager/issues/12) | 7/7 | Done |
+
+Manual persistence testing confirmed that product quantities and stock movement records remained available after restarting the application.
+
+A controlled local test failure confirmed that the automated test suite detects incorrect results.
+
+A separate CI verification experiment confirmed both failure detection and successful recovery:
+
+- [Verification PR #21](https://github.com/gablovicco/project-inventory-manager/pull/21)
+- [Failed CI — 19 passed, 1 failed](https://github.com/gablovicco/project-inventory-manager/actions/runs/49384038372)
+- [Successful CI — 20 passed, 1 warning](https://github.com/gablovicco/project-inventory-manager/actions/runs/49384552681)
+
+The correct test assertion was restored, and PR #21 was closed without merging.
+
+All 28 technical enabler acceptance criteria were verified.
+
+The technical enabler issues were closed and moved to Done on the Project Board.
+
 ## Completed and Incomplete Work
 
 All selected Sprint 2 user stories were completed.
