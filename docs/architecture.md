@@ -365,3 +365,140 @@ The following planned architectural elements are not yet implemented at the end 
 These remain part of later backlog work.
 
 The Sprint 1 implementation therefore refines the initial architecture without changing its overall client–REST API–database structure.
+
+
+
+---
+
+# Sprint 2 Architecture Update
+
+During Sprint 2, the existing architecture was extended to support the complete core stock-management workflow.
+
+The overall architecture remains unchanged:
+
+```text
+Browser-based Frontend
+        ↓
+     HTTP / REST
+        ↓
+   FastAPI Backend
+        ↓
+      SQLModel
+        ↓
+   SQLite Database
+```
+
+No additional architectural layer or external dependency was introduced.
+
+## Frontend Changes
+
+The browser interface now supports:
+
+- recording stock increases and decreases;
+- displaying updated stock quantities after successful operations;
+- displaying insufficient-stock feedback;
+- displaying an empty-state message when no products exist.
+
+A shared JavaScript function, `changeStock()`, handles communication with both stock-operation endpoints and reduces code duplication.
+
+The backend remains responsible for enforcing inventory business rules.
+
+## REST API Changes
+
+The following endpoints were introduced during Sprint 2:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/products/{product_id}/stock-in` | Increase stock |
+| POST | `/products/{product_id}/stock-out` | Decrease stock |
+
+Both endpoints use the StockChange request model, which requires a positive quantity.
+
+The backend rejects operations involving nonexistent products, invalid quantities or insufficient stock.
+
+## Database Model
+
+The StockMovement model was introduced alongside the existing Product model.
+
+```text
+Product
+├── id (PK)
+├── name
+├── current_quantity
+└── minimum_stock_level
+        │
+        │ 1
+        │
+        │ 0..*
+        ▼
+StockMovement
+├── id (PK)
+├── product_id (FK)
+├── movement_type
+├── quantity
+└── created_at
+```
+
+Each Stock Movement belongs to one Product.
+
+Successful stock operations create movement records with type IN or OUT.
+
+## Architecture Decision D-010
+
+Current stock quantities remain stored directly in the Product model, while successful stock changes are recorded separately in the StockMovement model.
+
+The alternative was to calculate current quantities from the opening balance and movement history.
+
+The selected approach simplifies current stock retrieval but introduces a consistency requirement between the two models.
+
+To address this requirement, the product quantity update and corresponding movement record are committed within the same database transaction.
+
+## Stock Operation Flow
+
+```text
+Browser Interface
+        ↓
+Stock Operation Request
+        ↓
+Backend Validation
+        ↓
+Check Product and Available Stock
+        ↓
+Update Product Quantity
+        +
+Create Stock Movement
+        ↓
+Single Database Transaction
+        ↓
+Return Updated Product
+        ↓
+Refresh Product List
+```
+
+Rejected operations do not update the product quantity or create a successful movement record.
+
+## Architecture Verification
+
+The automated test suite was expanded from 8 to 20 tests.
+
+The tests verify successful stock operations, movement recording, input validation, insufficient-stock rejection, exact stock depletion and current stock retrieval.
+
+Both Sprint 2 Pull Requests passed GitHub Actions CI:
+
+- [PR #19 — Stock Increase](https://github.com/gablovicco/project-inventory-manager/pull/19)
+- [PR #20 — Stock Decrease and Current Stock](https://github.com/gablovicco/project-inventory-manager/pull/20)
+
+## Remaining Architectural Considerations
+
+The application remains designed for local, single-user inventory management.
+
+Concurrency protection, stronger numeric validation and additional persistence verification remain possible future improvements.
+
+The user-facing stock movement history, product editing, low-stock functionality and search remain separate backlog items.
+
+## Related Documents
+
+- [Domain Model](domain-model.md)
+- [Decision Log — D-010](decision-backlog.md)
+- [Sprint 2 Plan](sprint-2-plan.md)
+
