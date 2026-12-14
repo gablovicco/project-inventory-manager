@@ -1,10 +1,9 @@
+
 # Domain Model
 
 ## Purpose
 
-This document describes the core domain concepts, relationships and business rules of the Inventory Management System.
-
-The domain model extends the initial project glossary and architecture with the stock-management concepts planned for Sprint 2.
+This document describes the core domain concepts, relationships and business rules of the Inventory Management System as implemented by the end of Sprint 2.
 
 ## Domain Scope
 
@@ -12,72 +11,63 @@ The system is designed for a small business or inventory operator managing inven
 
 The core domain is Inventory Management.
 
-The primary responsibilities of the system are:
+The current system supports:
 
-- managing products;
-- tracking current stock quantities;
-- recording stock increases and decreases;
-- preventing negative stock;
-- preserving the history of successful stock changes;
-- identifying products below their minimum stock level.
+- product creation;
+- current stock tracking;
+- stock increases and decreases;
+- negative stock protection;
+- recording successful stock movements.
 
-Advanced business areas such as purchasing, sales, accounting, supplier management and warehouse management across multiple locations are outside the current project scope.
+Product editing, low-stock identification, movement history display and search remain future backlog work.
+
+Purchasing, sales, accounting, supplier management and multiple warehouses are outside the current project scope.
 
 ## Domain Glossary
 
 | Term | Definition |
 |---|---|
 | Inventory Manager | The user responsible for managing products and recording stock changes. |
-| Product | An item whose inventory quantity is tracked by the system. |
-| Current Quantity | The quantity of a product currently available in inventory. |
-| Initial Quantity | The quantity assigned to a product when it is first created. |
+| Product | An item whose inventory quantity is tracked. |
+| Current Quantity | The quantity currently available in inventory. |
+| Initial Quantity | The quantity assigned when a product is created. |
 | Minimum Stock Level | The threshold used to determine whether a product is low in stock. |
-| Stock In | An operation that increases the current quantity of a product. |
-| Stock Out | An operation that decreases the current quantity of a product. |
-| Stock Movement | A persistent record of a successful stock increase or decrease. |
-| Movement Type | The direction of a stock movement, represented as IN or OUT. |
-| Movement Quantity | The positive number of units added or removed during a stock operation. |
+| Stock In | An operation that increases the current quantity. |
+| Stock Out | An operation that decreases the current quantity. |
+| Stock Movement | A persistent record of a successful stock change. |
+| Movement Type | The direction of a movement, represented as IN or OUT. |
+| Movement Quantity | The positive number of units added or removed. |
 | Low Stock | A condition in which the current quantity is below the minimum stock level. |
-| Insufficient Stock | A condition in which the requested stock-out quantity exceeds the available current quantity. |
+| Insufficient Stock | A condition in which the requested stock-out quantity exceeds the available quantity. |
 
 ## Core Domain Entities
 
 ### Product
 
-Product represents an item tracked by the inventory system.
-
-The Product entity was introduced during Sprint 1.
-
-Its planned attributes remain:
+The Product entity was implemented during Sprint 1.
 
 | Attribute | Type | Description |
 |---|---|---|
-| id | Integer | Unique product identifier and primary key. |
+| id | Integer | Primary key and unique product identifier. |
 | name | String | Required product name. |
 | current_quantity | Integer | Current available stock quantity. |
 | minimum_stock_level | Integer | Minimum stock threshold. |
 
-A Product has its own identity and remains identifiable even when its name or quantity changes.
+A Product retains its identity independently of changes to its attributes.
 
 ### Stock Movement
 
-Stock Movement represents a successful change in the quantity of an existing product.
-
-It is introduced as a planned implemented entity for Sprint 2.
-
-Its planned attributes are:
+The StockMovement entity was implemented during Sprint 2.
 
 | Attribute | Type | Description |
 |---|---|---|
-| id | Integer | Unique movement identifier and primary key. |
-| product_id | Integer | Identifier of the related Product. |
+| id | Integer | Primary key and unique movement identifier. |
+| product_id | Integer | Foreign key referencing the related Product. |
 | movement_type | IN or OUT | Direction of the stock change. |
 | quantity | Integer | Positive number of units added or removed. |
-| created_at | Date and time | Time at which the stock movement was recorded. |
+| created_at | Date and time | Time at which the movement was recorded. |
 
-A Stock Movement records a completed stock operation rather than a requested or rejected operation.
-
-Existing movement records are intended to preserve historical stock information.
+A Stock Movement represents a successful stock operation rather than a rejected request.
 
 ## Entity Relationship
 
@@ -105,61 +95,56 @@ Existing movement records are intended to preserve historical stock information.
 +-----------------------+
 ```
 
-The relationship between Product and Stock Movement is one-to-many.
+The relationship is one-to-many.
 
-- A Product can have zero or more Stock Movement records.
-- Each Stock Movement belongs to exactly one Product.
-- A Stock Movement cannot represent a stock operation for a nonexistent Product.
+A Product can have zero or more Stock Movement records. Each Stock Movement belongs to one Product.
 
-The `product_id` field links a Stock Movement to its related Product.
+The backend verifies that the related Product exists before recording a stock operation.
 
 ## Business Rules and Domain Invariants
 
 ### Product Rules
 
-- A product name is required and cannot be empty or whitespace-only.
-- The initial product quantity cannot be negative.
-- The current product quantity must never become negative.
-- The minimum stock level cannot be negative.
+- Product names cannot be empty or whitespace-only.
+- Initial quantities cannot be negative.
+- Minimum stock levels cannot be negative.
+- Current stock quantities must not become negative.
 
 ### Stock Movement Rules
 
 - A stock operation must refer to an existing Product.
-- The movement quantity must be greater than zero.
-- The movement type must be either IN or OUT.
-- Every successful stock increase or decrease must create a Stock Movement record.
-- Each movement must preserve the related product, movement type, quantity and date/time.
-- A rejected stock operation must not create a successful Stock Movement record.
+- Movement quantities must be greater than zero.
+- Movement types must be IN or OUT.
+- Every successful stock operation creates a Stock Movement record.
+- Rejected operations must not modify the current quantity or movement history.
 
-### Stock In Rules
+### Stock In
 
-A successful stock-in operation increases the current quantity by the requested amount.
+A successful stock-in operation follows:
 
 ```text
 New Quantity = Current Quantity + Movement Quantity
 ```
 
-The operation must also create a Stock Movement with movement type IN.
+An IN movement is recorded.
 
-### Stock Out Rules
+### Stock Out
 
-A successful stock-out operation decreases the current quantity by the requested amount.
+A successful stock-out operation follows:
 
 ```text
 New Quantity = Current Quantity - Movement Quantity
 ```
 
-The requested quantity must not exceed the current available quantity.
+An OUT movement is recorded.
 
-If the resulting quantity would be negative, the operation must be rejected.
+If the requested quantity exceeds the available stock, the operation is rejected with HTTP 409 Conflict.
 
-A successful operation must create a Stock Movement with movement type OUT.
-
-A rejected operation must leave both the current quantity and movement history unchanged.
+A stock decrease that results in exactly zero remaining units is valid.
 
 ## Example Domain Scenario
 
-A product is created with an initial quantity of 10 units and a minimum stock level of 3 units.
+A product is created with an initial quantity of 10 and a minimum stock level of 3.
 
 | Operation | Current Quantity | Stock Movement |
 |---|---:|---|
@@ -169,32 +154,30 @@ A product is created with an initial quantity of 10 units and a minimum stock le
 | Stock Out: 20 units | 11 | None — rejected |
 | Stock Out: 9 units | 2 | OUT, 9 |
 
-The final current quantity is 2 units.
+The final quantity is 2, which is below the minimum stock level.
 
-The product is therefore below its minimum stock level.
+The explicit low-stock display remains a future P2 feature.
 
-The explicit low-stock display and stock movement history interface remain separate P2 backlog items.
-
-For the current design, the initial quantity assigned during product creation is treated as the opening balance rather than a separate stock-in operation.
+The initial quantity is treated as an opening balance rather than a separate stock movement.
 
 ## Data Consistency
 
-The current quantity and Stock Movement history must remain consistent.
+Following architecture decision D-010, the current quantity is stored directly in the Product model.
 
-For a successful stock operation:
+Successful stock operations:
 
-1. The requested operation is validated.
-2. The current product quantity is updated.
-3. A Stock Movement record is created.
-4. Both changes are committed within the same database transaction.
+1. Validate the requested operation.
+2. Update the product quantity.
+3. Create a Stock Movement record.
+4. Commit both changes within the same database transaction.
 
-If the operation cannot be completed successfully, neither change should be committed.
+Automated tests verify successful operations, movement recording and unchanged data after rejected operations.
 
-This prevents situations in which a product quantity changes without a corresponding movement record, or a movement is recorded without the corresponding quantity change.
+The current implementation is designed for sequential operations in a local, single-user environment. Additional concurrency protection and database-failure testing remain future considerations.
 
 ## Bounded Context and Context Map
 
-The current project contains one bounded context:
+The project contains one bounded context:
 
 **Inventory Management**
 
@@ -210,33 +193,29 @@ The current project contains one bounded context:
 +----------------------------------+
 ```
 
-A separate context map is unnecessary for the current project.
+A separate context map is unnecessary because the project contains only one bounded context.
 
-A context map is useful when multiple bounded contexts exist and their relationships, responsibilities and integration boundaries need to be described.
+Product and Stock Movement share the same inventory-related vocabulary and business rules.
 
-In the current system, Product and Stock Movement belong to the same domain and share a consistent inventory-related vocabulary and business rules.
+The browser frontend, REST API and database are technical components rather than separate bounded contexts.
 
-The project does not currently contain separate purchasing, sales, accounting or supplier-management contexts. It also has no external business-system integrations.
-
-The browser frontend, REST API and database are technical components of the same application rather than separate bounded contexts.
-
-Creating additional bounded contexts at this stage would introduce unnecessary complexity without addressing a current product requirement.
-
-If the product scope expands to include additional business domains, the need for a context map can be reconsidered.
+A context map may become useful if additional business domains or external integrations are introduced.
 
 ## Relationship to the Product Backlog
 
-| User Story | Related Domain Concepts |
-|---|---|
-| US-01 — Add a Product | Product, Initial Quantity, Minimum Stock Level |
-| US-02 — View Products and Current Stock | Product, Current Quantity |
-| US-03 — Edit Product Information | Product |
-| US-04 — Record Stock Increase | Product, Stock In, Stock Movement |
-| US-05 — Record Stock Decrease | Product, Stock Out, Stock Movement, Insufficient Stock |
-| US-06 — Identify Low-Stock Products | Current Quantity, Minimum Stock Level, Low Stock |
-| US-07 — View Stock Movement History | Stock Movement, Product |
-| US-08 — Search or Filter Products | Product |
+| User Story | Related Domain Concepts | Status |
+|---|---|---|
+| US-01 — Add a Product | Product, Initial Quantity, Minimum Stock Level | Done |
+| US-02 — View Products and Current Stock | Product, Current Quantity | Done |
+| US-03 — Edit Product Information | Product | Backlog |
+| US-04 — Record Stock Increase | Product, Stock In, Stock Movement | Done |
+| US-05 — Record Stock Decrease | Product, Stock Out, Stock Movement, Insufficient Stock | Done |
+| US-06 — Identify Low-Stock Products | Current Quantity, Minimum Stock Level, Low Stock | Backlog |
+| US-07 — View Stock Movement History | Stock Movement, Product | Backlog |
+| US-08 — Search or Filter Products | Product | Backlog |
 
-Sprint 2 focuses on implementing and verifying the domain behavior required by US-02, US-04 and US-05.
+## Related Documents
 
-The domain model may be refined during implementation when new technical or business requirements justify a change.
+- [Architecture](architecture.md)
+- [Decision Log — D-010](decision-backlog.md)
+- [Sprint 2 Plan](sprint-2-plan.md)
