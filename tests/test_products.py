@@ -212,3 +212,144 @@ def test_stock_in_rejects_nonexistent_product():
         movements = session.exec(select(StockMovement)).all()
 
         assert len(movements) == 0
+
+
+def test_stock_out_decreases_quantity_and_creates_movement():
+    product_id = create_test_product()
+
+    response = client.post(
+        f"/products/{product_id}/stock-out",
+        json={"quantity": 3},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["current_quantity"] == 7
+
+    products = client.get("/products").json()
+
+    assert products[0]["current_quantity"] == 7
+
+    with Session(test_engine) as session:
+        movements = session.exec(select(StockMovement)).all()
+
+        assert len(movements) == 1
+
+        movement = movements[0]
+
+        assert movement.product_id == product_id
+        assert movement.movement_type == MovementType.OUT
+        assert movement.quantity == 3
+        assert movement.created_at is not None
+
+
+def test_stock_out_allows_exact_stock_depletion():
+    product_id = create_test_product()
+
+    response = client.post(
+        f"/products/{product_id}/stock-out",
+        json={"quantity": 10},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["current_quantity"] == 0
+
+    products = client.get("/products").json()
+
+    assert products[0]["current_quantity"] == 0
+
+    with Session(test_engine) as session:
+        movements = session.exec(select(StockMovement)).all()
+
+        assert len(movements) == 1
+        assert movements[0].movement_type == MovementType.OUT
+        assert movements[0].quantity == 10
+
+
+def test_stock_out_rejects_insufficient_stock():
+    product_id = create_test_product()
+
+    response = client.post(
+        f"/products/{product_id}/stock-out",
+        json={"quantity": 11},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Insufficient stock"
+
+    products = client.get("/products").json()
+
+    assert products[0]["current_quantity"] == 10
+
+    with Session(test_engine) as session:
+        movements = session.exec(select(StockMovement)).all()
+
+        assert len(movements) == 0
+
+
+@pytest.mark.parametrize("quantity", [0, -5])
+def test_stock_out_rejects_invalid_quantity(quantity):
+    product_id = create_test_product()
+
+    response = client.post(
+        f"/products/{product_id}/stock-out",
+        json={"quantity": quantity},
+    )
+
+    assert response.status_code == 422
+
+    products = client.get("/products").json()
+
+    assert products[0]["current_quantity"] == 10
+
+    with Session(test_engine) as session:
+        movements = session.exec(select(StockMovement)).all()
+
+        assert len(movements) == 0
+
+
+def test_stock_out_rejects_nonexistent_product():
+    response = client.post(
+        "/products/99999/stock-out",
+        json={"quantity": 5},
+    )
+
+    assert response.status_code == 404
+
+    with Session(test_engine) as session:
+        movements = session.exec(select(StockMovement)).all()
+
+        assert len(movements) == 0
+def test_read_products_returns_empty_list():
+    response = client.get("/products")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_read_products_reflects_latest_stock_operations():
+    product_id = create_test_product()
+
+    stock_in_response = client.post(
+        f"/products/{product_id}/stock-in",
+        json={"quantity": 5},
+    )
+
+    assert stock_in_response.status_code == 200
+
+    stock_out_response = client.post(
+        f"/products/{product_id}/stock-out",
+        json={"quantity": 3},
+    )
+
+    assert stock_out_response.status_code == 200
+
+    response = client.get("/products")
+
+    assert response.status_code == 200
+
+    products = response.json()
+
+    assert len(products) == 1
+    assert products[0]["id"] == product_id
+    assert products[0]["name"] == "Keyboard"
+    assert products[0]["current_quantity"] == 12
