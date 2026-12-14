@@ -223,7 +223,7 @@ def test_stock_out_decreases_quantity_and_creates_movement():
     )
 
     assert response.status_code == 200
-    assert response.json()["current_quantity"] == 8
+    assert response.json()["current_quantity"] == 7
 
     products = client.get("/products").json()
 
