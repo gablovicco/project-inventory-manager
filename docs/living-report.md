@@ -759,8 +759,6 @@ The empty-state behavior was verified using a separate temporary database withou
 ### Pull Requests and Continuous Integration
 
 
-### Pull Requests and Continuous Integration
-
 Sprint 2 implementation was completed through:
 
 - [PR #19 — Implement stock increase workflow with movement tracking](https://github.com/gablovicco/project-inventory-manager/pull/19)
