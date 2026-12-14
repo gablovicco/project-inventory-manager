@@ -88,3 +88,39 @@ def stock_in(
     session.refresh(product)
 
     return product
+
+
+@app.post("/products/{product_id}/stock-out", response_model=ProductPublic)
+def stock_out(
+    product_id: int,
+    stock_change: StockChange,
+    session: Annotated[Session, Depends(get_session)],
+):
+    product = session.get(Product, product_id)
+
+    if product is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found",
+        )
+
+    if stock_change.quantity > product.current_quantity:
+        raise HTTPException(
+            status_code=409,
+            detail="Insufficient stock",
+        )
+
+    product.current_quantity -= stock_change.quantity
+
+    movement = StockMovement(
+        product_id=product_id,
+        movement_type=MovementType.OUT,
+        quantity=stock_change.quantity,
+    )
+
+    session.add(product)
+    session.add(movement)
+    session.commit()
+    session.refresh(product)
+
+    return product

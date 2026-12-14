@@ -10,6 +10,16 @@ async function loadProducts() {
 
     productList.innerHTML = "";
 
+    if (products.length === 0) {
+        const emptyState = document.createElement("li");
+
+        emptyState.textContent = "No products yet. Add a product to get started.";
+
+        productList.appendChild(emptyState);
+
+        return;
+    }
+
     for (const product of products) {
         const item = document.createElement("li");
 
@@ -35,26 +45,38 @@ async function loadProducts() {
         stockInButton.addEventListener("click", async () => {
             const quantity = Number(quantityInput.value);
 
-            await stockIn(product.id, quantity);
+            await changeStock(product.id, quantity, "stock-in");
+        });
+
+        const stockOutButton = document.createElement("button");
+
+        stockOutButton.textContent = "Stock Out";
+        stockOutButton.type = "button";
+
+        stockOutButton.addEventListener("click", async () => {
+            const quantity = Number(quantityInput.value);
+
+            await changeStock(product.id, quantity, "stock-out");
         });
 
         item.appendChild(productInfo);
         item.appendChild(quantityInput);
         item.appendChild(stockInButton);
+        item.appendChild(stockOutButton);
 
         productList.appendChild(item);
     }
 }
 
 
-async function stockIn(productId, quantity) {
+async function changeStock(productId, quantity, operation) {
     if (!Number.isSafeInteger(quantity) || quantity <= 0) {
         message.textContent = "Quantity must be a positive whole number.";
         return;
     }
 
     const response = await fetch(
-        `/products/${productId}/stock-in`,
+        `/products/${productId}/${operation}`,
         {
             method: "POST",
             headers: {
@@ -64,12 +86,21 @@ async function stockIn(productId, quantity) {
         }
     );
 
-    if (!response.ok) {
-        message.textContent = "Could not increase stock.";
+    if (response.status === 409) {
+        message.textContent = "Insufficient stock.";
         return;
     }
 
-    message.textContent = "Stock increased successfully.";
+    if (!response.ok) {
+        message.textContent = "Could not update stock.";
+        return;
+    }
+
+    if (operation === "stock-in") {
+        message.textContent = "Stock increased successfully.";
+    } else {
+        message.textContent = "Stock decreased successfully.";
+    }
 
     await loadProducts();
 }
