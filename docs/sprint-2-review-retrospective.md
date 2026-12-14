@@ -1,0 +1,178 @@
+
+# Sprint 2 Review and Retrospective
+
+## Sprint 2 Goal
+
+The Sprint 2 goal was to implement the core stock-management workflow by allowing the inventory manager to view current stock, record stock increases and decreases, prevent negative stock, and preserve each successful stock change as a stock movement.
+
+The selected backlog items were:
+
+- US-02 — View Products and Current Stock
+- US-04 — Record Stock Increase
+- US-05 — Record Stock Decrease
+
+## Sprint 2 Review
+
+Sprint 2 successfully achieved its planned functional goal.
+
+The application now supports stock increases and decreases through the browser interface.
+
+Successful stock operations update the current product quantity and create a corresponding Stock Movement record within the same database transaction.
+
+Stock-out operations are rejected when the requested quantity exceeds the available stock.
+
+The product list reflects completed stock operations and displays an explicit empty-state message when no products exist.
+
+The implementation follows architecture decision D-010 and the documented domain model.
+
+## Working Increment
+
+Sprint 2 was implemented through two Pull Requests:
+
+- [PR #19 — Implement stock increase workflow with movement tracking](https://github.com/gablovicco/project-inventory-manager/pull/19)
+- [PR #20 — Implement stock decrease workflow and current stock view](https://github.com/gablovicco/project-inventory-manager/pull/20)
+
+Both Pull Requests were merged into `main` on 14 December 2026.
+
+The Sprint 2 implementation snapshot is available at:
+
+[Working Increment](https://github.com/gablovicco/project-inventory-manager/tree/af069b893d6a8fdd47dfa82a51ea95f5583e16d3)
+
+## Testing and Acceptance
+
+The automated test suite increased from 8 to 20 tests.
+
+The final local development test result was:
+
+`20 passed, 1 warning`
+
+Automated tests cover successful stock operations, movement recording, invalid quantities, insufficient stock, exact stock depletion, nonexistent products and current stock retrieval.
+
+Manual API and browser testing were also performed.
+
+The empty-state behavior was verified using an isolated temporary database.
+
+| User Story | Acceptance Criteria | Status |
+|---|---|---|
+| US-02 | 5/5 | Done |
+| US-04 | 7/7 | Done |
+| US-05 | 8/8 | Done |
+
+All 20 acceptance criteria were marked as completed in the corresponding GitHub issues.
+
+Both implementation Pull Requests passed GitHub Actions CI.
+
+CI evidence:
+
+- [PR #19 CI](https://github.com/gablovicco/project-inventory-manager/actions/runs/49308878426)
+- [PR #20 CI](https://github.com/gablovicco/project-inventory-manager/actions/runs/49324839143)
+
+## Completed and Incomplete Work
+
+All selected Sprint 2 user stories were completed.
+
+The project now supports all four P1 product stories.
+
+The following functionality remains incomplete:
+
+- US-03 — Edit Product Information
+- US-06 — Identify Low-Stock Products
+- US-07 — View Stock Movement History
+- US-08 — Search or Filter Products
+
+Stock Movement records are already stored, but their history is not yet displayed in the browser interface.
+
+## Code Review Feedback
+
+Both Sprint 2 Pull Requests included self-review before being merged.
+
+Review evidence:
+
+- [PR #19 Self-Review](https://github.com/gablovicco/project-inventory-manager/pull/19#issuecomment-7702431695)
+- [PR #20 Self-Review](https://github.com/gablovicco/project-inventory-manager/pull/20#issuecomment-7704707414)
+
+The reviews focused on business rules, database consistency, frontend integration and automated test coverage.
+
+The implementation satisfies the defined functional scope.
+
+The explicit empty-state message addresses a finding from the Sprint 1 review.
+
+Additional concurrency protection and improved frontend error handling remain possible future improvements.
+
+## Peer Review Feedback
+
+External peer review has not yet been completed for Sprint 2.
+
+This section will be revisited before submission.
+
+## Backlog Changes
+
+The following backlog items were completed during Sprint 2:
+
+- US-02 — View Products and Current Stock
+- US-04 — Record Stock Increase
+- US-05 — Record Stock Decrease
+
+The remaining P2 and P3 user stories retain their existing priorities.
+
+No product-scope expansion was required during implementation.
+
+Technical improvement opportunities will be evaluated during Sprint 3 planning.
+
+## Retrospective
+
+### What Went Well
+
+- All planned Sprint 2 user stories were implemented.
+- Dividing implementation into two increments kept the work manageable and reviewable.
+- The StockMovement model was reused for both stock-in and stock-out operations.
+- Automated tests verified successful operations and important rejection scenarios.
+- Frontend refactoring reduced code duplication.
+- Both implementation Pull Requests passed CI.
+
+### Difficulties and Lessons Learned
+
+Stock operations introduced a new consistency requirement between the Product and StockMovement models.
+
+Updating both records within a single database transaction provided a simple approach to addressing this requirement.
+
+Another lesson was that passing backend tests does not automatically demonstrate correct browser behavior.
+
+Manual browser testing was therefore used to verify frontend integration and empty-state behavior.
+
+Additional robustness improvements remain possible even when the defined acceptance criteria have been satisfied.
+
+### Sprint 1 Improvement Experiment
+
+The Sprint 1 retrospective identified repeated push rejections caused by mixing local implementation changes with GitHub web edits on the same active branch.
+
+During Sprint 2:
+
+- implementation changes were made locally in PyCharm;
+- documentation changes were grouped before or after feature development;
+- remote changes were pulled before starting new local implementation work.
+
+Both Sprint 2 feature branches were pushed successfully without repeating the previous branch-divergence problem.
+
+The experiment achieved its intended result during Sprint 2 implementation.
+
+This development workflow will be continued during Sprint 3.
+
+## Sprint 3 Improvement Action
+
+During Sprint 3, each user story will have its acceptance tests identified before implementation.
+
+Backend and browser behavior will be verified separately where applicable.
+
+Before merging a feature, the developer will check that the acceptance criteria, automated tests, manual verification and CI results are consistent.
+
+The improvement will be considered successful if each completed Sprint 3 user story has clear verification evidence before its Pull Request is merged.
+
+## Related Documents
+
+- [Sprint 2 Plan](sprint-2-plan.md)
+- [Domain Model](domain-model.md)
+- [Architecture](architecture.md)
+- [Decision Log](decision-backlog.md)
+- [Living Report](living-report.md)
+- [Project Board](https://github.com/users/gablovicco/projects/2)
