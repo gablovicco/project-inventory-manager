@@ -188,7 +188,9 @@ The remaining P2 and P3 user stories retain their existing priorities.
 
 No product-scope expansion was required during implementation.
 
-Technical improvement opportunities will be evaluated during Sprint 3 planning.
+
+Following peer review, two P2 technical improvements were added to the backlog: [TE-05 — Dependency Pinning](https://github.com/gablovicco/project-inventory-manager/issues/22) and [TE-06 — Frontend Error Handling](https://github.com/gablovicco/project-inventory-manager/issues/23).
+
 
 ## Project Board and Development History
 
