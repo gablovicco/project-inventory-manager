@@ -150,6 +150,37 @@ No product-scope expansion was required during implementation.
 
 Technical improvement opportunities will be evaluated during Sprint 3 planning.
 
+## Project Board and Development History
+
+Development progress was tracked using the GitHub Project Board.
+
+| Development Stage | Evidence |
+|---|---|
+| Sprint planning | [Planning commit](https://github.com/gablovicco/project-inventory-manager/commit/5eb9c0839db0d49fa92285c68ac447e7761ce752) |
+| First working increment | [PR #19](https://github.com/gablovicco/project-inventory-manager/pull/19) |
+| Second working increment | [PR #20](https://github.com/gablovicco/project-inventory-manager/pull/20) |
+| Technical enabler verification | [TE-01](https://github.com/gablovicco/project-inventory-manager/issues/9), [TE-02](https://github.com/gablovicco/project-inventory-manager/issues/10), [TE-03](https://github.com/gablovicco/project-inventory-manager/issues/11), [TE-04](https://github.com/gablovicco/project-inventory-manager/issues/12) |
+| Controlled CI verification | [PR #21](https://github.com/gablovicco/project-inventory-manager/pull/21) |
+
+### Board Status at the End of Sprint 2
+
+| Status | Number of Items |
+|---|---:|
+| Backlog | 4 |
+| Ready | 0 |
+| In Progress | 0 |
+| Review | 0 |
+| Done | 10 |
+| Total | 14 |
+
+All P1 user stories and technical enablers were completed.
+
+The remaining four product stories retain their existing priorities and remain in the backlog.
+
+The issue closure records and Pull Request timelines provide historical development evidence alongside the final board state.
+
+[GitHub Project Board](https://github.com/users/gablovicco/projects/2)
+
 ## Retrospective
 
 ### What Went Well
