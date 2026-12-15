@@ -131,9 +131,49 @@ Additional concurrency protection and improved frontend error handling remain po
 
 ## Peer Review Feedback
 
-External peer review has not yet been completed for Sprint 2.
 
-This section will be revisited before submission.
+## Peer Review Feedback
+
+An external peer review was performed after Sprint 2 by the same reviewer who reviewed Sprint 1.
+
+The reviewer examined the implementation, automated tests, CI workflow, documentation and development history.
+
+### Positive Findings
+
+The reviewer positively noted:
+
+- clear traceability between user stories, acceptance criteria, issues, Pull Requests and CI results;
+- simple architecture appropriate for individual development;
+- consistent recording of stock quantities and movements within one database transaction;
+- preservation of movement history from the beginning of stock operations;
+- improved automated test coverage, including unchanged data after rejected operations;
+- successful controlled CI failure verification through PR #21.
+
+### Areas for Improvement
+
+The reviewer identified the following improvement opportunities:
+
+- concurrency protection for simultaneous stock operations;
+- consideration of opening balances when implementing movement history;
+- improved frontend error handling and repeatable browser test instructions;
+- clearer documentation of the existing test warning;
+
+### Comparison with Sprint 1
+
+The empty-state issue identified during Sprint 1 was resolved.
+
+Persistence verification was partially improved through manual restart testing, although automated restart testing remains incomplete.
+
+Other previous findings remain open, including numeric limits, stricter input validation, relative application paths, unpinned dependencies and generic product-creation error messages.
+
+The reviewer recommended recording these improvements explicitly in the backlog or documenting the reasons for deferring them.
+
+### Review Outcome
+
+The reviewer considered the core inventory workflow correct and well tested within the current project scope.
+
+For Sprint 3, the reviewer recommended prioritizing dependency version pinning and improved frontend error messages before continuing with the remaining P2 functionality.
+
 
 ## Backlog Changes
 
