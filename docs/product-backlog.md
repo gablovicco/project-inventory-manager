@@ -63,3 +63,21 @@ Editing product information and identifying low-stock products are also P2 becau
 Search and filtering are P3 because they are usability improvements and can be omitted if the higher-priority functionality requires more development time.
 
 The backlog will be reviewed after each iteration and may be reordered if implementation experience or feedback changes the priorities.
+
+
+
+---
+
+## Backlog Update After Sprint 2
+
+Following the Sprint 2 peer review, two technical improvement items were added to the backlog:
+
+| ID | Priority | Improvement | Reason |
+|---|---|---|---|
+| TE-05 | P2 | Pin dependency versions | Improve reproducibility across development and CI environments. |
+| TE-06 | P2 | Improve frontend error handling | Provide clearer feedback and handle network failures. |
+
+Other findings, such as maximum quantity limits and concurrency protection, are deferred to future development.
+
+The existing user story priorities remain unchanged.
+
